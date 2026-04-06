@@ -241,11 +241,12 @@ export default function VoterSimulation() {
     setSelectedScenario('baseline')
   }
 
-  const pieData = results?.segments.map((segment: any) => ({
-    name: segment.name,
-    value: segment.effectiveVotes,
-    color: segment.color
-  })) || []
+  const pieData: { name: string; value: number; color?: string }[] =
+    results?.segments.map((segment: any) => ({
+      name: segment.name,
+      value: segment.effectiveVotes,
+      color: segment.color,
+    })) ?? []
 
   const comparisonData = results?.segments.map((segment: any) => ({
     name: segment.name.split(' ')[0],

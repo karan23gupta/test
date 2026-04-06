@@ -72,6 +72,9 @@ const demographicTrends = [
   }
 ]
 
+type DemographicYearRow = (typeof demographicTrends)[number]
+type AgeGroupKey = Exclude<keyof DemographicYearRow, 'year'>
+
 const issueEvolution = [
   {
     year: 2015,
@@ -141,7 +144,7 @@ const keyTrendInsights = [
 
 export default function TrendAnalysis() {
   const [selectedMetric, setSelectedMetric] = useState('parties')
-  const [selectedAge, setSelectedAge] = useState('age36_50')
+  const [selectedAge, setSelectedAge] = useState<AgeGroupKey>('age36_50')
   const [activeTab, setActiveTab] = useState('electoral')
 
   const partyTrendData = electoralTrends.map(year => ({
@@ -160,9 +163,9 @@ export default function TrendAnalysis() {
     totalVotes: year.totalVotes / 1000000
   }))
 
-  const ageGroupData = demographicTrends.map(year => ({
-    year: year.year,
-    ...year[selectedAge as keyof typeof year.age36_50]
+  const ageGroupData = demographicTrends.map((row) => ({
+    year: row.year,
+    ...row[selectedAge],
   }))
 
   const issueData = issueEvolution.map(year => ({
@@ -339,7 +342,10 @@ export default function TrendAnalysis() {
 
         <TabsContent value="demographic" className="space-y-6">
           <div className="flex items-center gap-4 mb-6">
-            <Select value={selectedAge} onValueChange={setSelectedAge}>
+            <Select
+              value={selectedAge}
+              onValueChange={(value) => setSelectedAge(value as AgeGroupKey)}
+            >
               <SelectTrigger className="w-48">
                 <SelectValue />
               </SelectTrigger>
